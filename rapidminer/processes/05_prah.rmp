@@ -18,26 +18,14 @@
     <parameter key="process_duration_for_mail" value="30"/>
     <parameter key="encoding" value="SYSTEM"/>
     <process expanded="true">
-      <operator activated="true" class="retrieve" compatibility="12.1.001" expanded="true" height="68" name="Retrieve valid_S1" width="90" x="45" y="40">
+      <operator activated="true" class="retrieve" compatibility="12.1.001" expanded="true" name="Retrieve valid_S1" x="45" y="40">
         <parameter key="repository_entry" value="../data/valid_S1"/>
       </operator>
-      <operator activated="true" class="retrieve" compatibility="12.1.001" expanded="true" height="68" name="Retrieve train_S1" width="90" x="45" y="138">
-        <parameter key="repository_entry" value="../data/train_S1"/>
-      </operator>
-      <operator activated="true" class="retrieve" compatibility="12.1.001" expanded="true" height="68" name="Retrieve test_S1" width="90" x="45" y="236">
-        <parameter key="repository_entry" value="../data/test_S1"/>
-      </operator>
-      <operator activated="true" class="multiply" compatibility="12.1.001" expanded="true" height="124" name="Multiply valid" width="90" x="195" y="40"/>
-      <operator activated="true" class="multiply" compatibility="12.1.001" expanded="true" height="124" name="Multiply train" width="90" x="195" y="194"/>
-      <operator activated="true" class="multiply" compatibility="12.1.001" expanded="true" height="124" name="Multiply test" width="90" x="195" y="348"/>
-      <operator activated="true" class="retrieve" compatibility="12.1.001" expanded="true" height="68" name="Model LR" width="90" x="195" y="2041">
-        <parameter key="repository_entry" value="../models/LR_S1_opt"/>
-      </operator>
-      <operator activated="true" class="apply_model" compatibility="12.1.001" expanded="true" height="82" name="Apply valid LR" width="90" x="345" y="2041">
+      <operator activated="true" class="concurrency:loop_parameters" compatibility="10.0.000" expanded="true" name="Pre kazdy model" x="200" y="40"><list key="parameters"><parameter key="Model.value" value="LR,DT,GBT"/></list><parameter key="error_handling" value="fail on error"/><parameter key="log_performance" value="false"/><parameter key="log_all_criteria" value="false"/><parameter key="synchronize" value="false"/><parameter key="enable_parallel_execution" value="false"/><process expanded="true"><operator activated="true" class="set_macro" compatibility="10.0.000" expanded="true" name="Model" x="45" y="40"><parameter key="macro" value="model"/><parameter key="value" value="LR"/></operator><operator activated="true" class="retrieve" compatibility="10.0.000" expanded="true" name="Retrieve model" x="45" y="160"><parameter key="repository_entry" value="../models/%{model}_S1_opt"/></operator><operator activated="true" class="apply_model" compatibility="12.1.001" expanded="true" name="Apply valid" x="200" y="40">
         <list key="application_parameters"/>
       </operator>
-      <operator activated="true" class="multiply" compatibility="12.1.001" expanded="true" height="103" name="Multiply valid pred LR" width="90" x="495" y="2041"/>
-      <operator activated="true" class="select_attributes" compatibility="12.1.001" expanded="true" height="82" name="Predikcie valid LR" width="90" x="645" y="2041">
+      <operator activated="true" class="multiply" compatibility="12.1.001" expanded="true" name="Multiply valid pred" x="350" y="40"/>
+      <operator activated="true" class="select_attributes" compatibility="12.1.001" expanded="true" name="Predikcie valid" x="500" y="160">
         <parameter key="attribute_filter_type" value="subset"/>
         <parameter key="attribute" value=""/>
         <parameter key="attributes" value="isFraud|confidence(1)|amount"/>
@@ -51,8 +39,8 @@
         <parameter key="invert_selection" value="false"/>
         <parameter key="include_special_attributes" value="true"/>
       </operator>
-      <operator activated="true" class="write_csv" compatibility="12.1.001" expanded="true" height="82" name="Write predikcie valid LR" width="90" x="795" y="2041">
-        <parameter key="csv_file" value="%{projekt}/reports/results/05_predikcie_LR_valid.csv"/>
+      <operator activated="true" class="write_csv" compatibility="12.1.001" expanded="true" name="Write predikcie valid" x="650" y="160">
+        <parameter key="csv_file" value="%{projekt}/reports/results/05_predikcie_%{model}_valid.csv"/>
         <parameter key="column_separator" value=","/>
         <parameter key="write_attribute_names" value="true"/>
         <parameter key="quote_nominal_values" value="true"/>
@@ -61,7 +49,7 @@
         <parameter key="append_to_file" value="false"/>
         <parameter key="encoding" value="UTF-8"/>
       </operator>
-      <operator activated="true" class="filter_examples" compatibility="12.1.001" expanded="true" height="103" name="Len podvody LR" width="90" x="645" y="2153">
+      <operator activated="true" class="filter_examples" compatibility="12.1.001" expanded="true" name="Len podvody" x="500" y="40">
         <parameter key="parameter_expression" value=""/>
         <parameter key="condition_class" value="custom_filters"/>
         <parameter key="invert_filter" value="false"/>
@@ -71,44 +59,44 @@
         <parameter key="filters_logic_and" value="true"/>
         <parameter key="filters_check_metadata" value="true"/>
       </operator>
-      <operator activated="true" class="sort" compatibility="12.1.001" expanded="true" height="82" name="Zorad podla skore LR" width="90" x="795" y="2153">
+      <operator activated="true" class="sort" compatibility="12.1.001" expanded="true" name="Zorad podla skore" x="650" y="40">
         <parameter key="attribute_name" value="confidence(1)"/>
         <parameter key="sorting_direction" value="increasing"/>
       </operator>
-      <operator activated="true" class="extract_macro" compatibility="12.1.001" expanded="true" height="68" name="Pocet podvodov LR" width="90" x="945" y="2153">
-        <parameter key="macro" value="n_LR"/>
+      <operator activated="true" class="extract_macro" compatibility="12.1.001" expanded="true" name="Pocet podvodov" x="800" y="40">
+        <parameter key="macro" value="n_podvodov"/>
         <parameter key="macro_type" value="number_of_examples"/>
         <parameter key="statistics" value="average"/>
         <parameter key="attribute_name" value=""/>
         <list key="additional_macros"/>
       </operator>
-      <operator activated="true" class="generate_macro" compatibility="12.1.001" expanded="true" height="82" name="Index k LR" width="90" x="1095" y="2153">
+      <operator activated="true" class="generate_macro" compatibility="12.1.001" expanded="true" name="Index k" x="950" y="40">
         <list key="function_descriptions">
-          <parameter key="k_LR" value="floor(0.05 * eval(%{n_LR})) + 1"/>
+          <parameter key="k_index" value="floor(0.05 * eval(%{n_podvodov})) + 1"/>
         </list>
       </operator>
-      <operator activated="true" class="extract_macro" compatibility="12.1.001" expanded="true" height="68" name="Prah LR" width="90" x="1245" y="2153">
-        <parameter key="macro" value="prah_LR"/>
+      <operator activated="true" class="extract_macro" compatibility="12.1.001" expanded="true" name="Prah" x="1100" y="40">
+        <parameter key="macro" value="prah"/>
         <parameter key="macro_type" value="data_value"/>
         <parameter key="statistics" value="average"/>
         <parameter key="attribute_name" value="confidence(1)"/>
-        <parameter key="example_index" value="%{k_LR}"/>
+        <parameter key="example_index" value="%{k_index}"/>
         <list key="additional_macros"/>
       </operator>
-      <operator activated="true" class="filter_example_range" compatibility="12.1.001" expanded="true" height="82" name="Riadok k LR" width="90" x="1395" y="2153">
-        <parameter key="first_example" value="%{k_LR}"/>
-        <parameter key="last_example" value="%{k_LR}"/>
+      <operator activated="true" class="filter_example_range" compatibility="12.1.001" expanded="true" name="Riadok k" x="1250" y="40">
+        <parameter key="first_example" value="%{k_index}"/>
+        <parameter key="last_example" value="%{k_index}"/>
         <parameter key="invert_filter" value="false"/>
       </operator>
-      <operator activated="true" class="generate_attributes" compatibility="12.1.001" expanded="true" height="82" name="Nazov modelu LR" width="90" x="1545" y="2153">
+      <operator activated="true" class="generate_attributes" compatibility="12.1.001" expanded="true" name="Nazov modelu" x="1400" y="40">
         <list key="function_descriptions">
-          <parameter key="model" value="&quot;LR&quot;"/>
-          <parameter key="pocet_podvodov_valid" value="eval(%{n_LR})"/>
-          <parameter key="k" value="eval(%{k_LR})"/>
+          <parameter key="model" value="param(&quot;Model&quot;, &quot;value&quot;)"/>
+          <parameter key="pocet_podvodov_valid" value="eval(%{n_podvodov})"/>
+          <parameter key="k" value="eval(%{k_index})"/>
         </list>
         <parameter key="keep_all" value="true"/>
       </operator>
-      <operator activated="true" class="select_attributes" compatibility="12.1.001" expanded="true" height="82" name="Stlpce prahu LR" width="90" x="1695" y="2153">
+      <operator activated="true" class="select_attributes" compatibility="12.1.001" expanded="true" name="Stlpce prahu" x="1550" y="40">
         <parameter key="attribute_filter_type" value="subset"/>
         <parameter key="attribute" value=""/>
         <parameter key="attributes" value="model|pocet_podvodov_valid|k|confidence(1)"/>
@@ -122,22 +110,21 @@
         <parameter key="invert_selection" value="false"/>
         <parameter key="include_special_attributes" value="true"/>
       </operator>
-      <operator activated="true" class="rename" compatibility="12.1.001" expanded="true" height="82" name="Premenuj na prah LR" width="90" x="1845" y="2153">
+      <operator activated="true" class="rename" compatibility="12.1.001" expanded="true" name="Premenuj na prah" x="1700" y="40">
         <parameter key="old_name" value="confidence(1)"/>
         <parameter key="new_name" value="prah"/>
         <list key="rename_additional_attributes"/>
       </operator>
-      <operator activated="true" class="create_threshold" compatibility="12.1.001" expanded="true" height="68" name="Create Threshold LR" width="90" x="45" y="2042">
-        <parameter key="threshold" value="%{prah_LR}"/>
+      <operator activated="true" class="create_threshold" compatibility="12.1.001" expanded="true" name="Create Threshold" x="1250" y="200">
+        <parameter key="threshold" value="%{prah}"/>
         <parameter key="first_class" value="0"/>
         <parameter key="second_class" value="1"/>
       </operator>
-      <operator activated="true" class="multiply" compatibility="12.1.001" expanded="true" height="103" name="Multiply prah LR" width="90" x="195" y="2139"/>
-      <operator activated="true" class="apply_model" compatibility="12.1.001" expanded="true" height="82" name="Apply LR train" width="90" x="495" y="2174">
+      <operator activated="true" class="concurrency:loop_parameters" compatibility="10.0.000" expanded="true" name="Vyhodnotenie" x="1400" y="200"><list key="parameters"><parameter key="Mnozina.value" value="train,test"/></list><parameter key="error_handling" value="fail on error"/><parameter key="log_performance" value="false"/><parameter key="log_all_criteria" value="false"/><parameter key="synchronize" value="false"/><parameter key="enable_parallel_execution" value="false"/><process expanded="true"><operator activated="true" class="set_macro" compatibility="10.0.000" expanded="true" name="Mnozina" x="45" y="40"><parameter key="macro" value="mnozina"/><parameter key="value" value="train"/></operator><operator activated="true" class="retrieve" compatibility="10.0.000" expanded="true" name="Retrieve mnozina" x="45" y="160"><parameter key="repository_entry" value="../data/%{mnozina}_S1"/></operator><operator activated="true" class="apply_model" compatibility="12.1.001" expanded="true" name="Apply Model" x="195" y="80">
         <list key="application_parameters"/>
       </operator>
-      <operator activated="true" class="apply_threshold" compatibility="12.1.001" expanded="true" height="82" name="Apply Threshold LR train" width="90" x="645" y="2286"/>
-      <operator activated="true" class="performance_binominal_classification" compatibility="12.1.001" expanded="true" height="82" name="Performance LR train (ladeny prah)" width="90" x="795" y="2380">
+      <operator activated="true" class="apply_threshold" compatibility="12.1.001" expanded="true" name="Apply Threshold" x="495" y="80"/>
+      <operator activated="true" class="performance_binominal_classification" compatibility="12.1.001" expanded="true" name="Performance" x="645" y="80">
         <parameter key="manually_set_positive_class" value="false"/>
         <parameter key="main_criterion" value="first"/>
         <parameter key="accuracy" value="true"/>
@@ -164,8 +151,7 @@
         <parameter key="skip_undefined_labels" value="true"/>
         <parameter key="use_example_weights" value="false"/>
       </operator>
-      <operator activated="true" class="multiply" compatibility="12.1.001" expanded="true" height="103" name="Multiply LR train" width="90" x="945" y="2380"/>
-      <operator activated="true" class="aggregate" compatibility="11.1.001" expanded="true" height="82" name="Kontingencna LR train" width="90" x="1095" y="2401">
+      <operator activated="true" class="multiply" compatibility="10.0.000" expanded="true" name="Multiply" x="795" y="80"/><operator activated="true" class="aggregate" compatibility="11.1.001" expanded="true" name="Kontingencna tabulka" x="945" y="40">
         <parameter key="use_default_aggregation" value="false"/>
         <parameter key="attribute_filter_type" value="all"/>
         <parameter key="attribute" value=""/>
@@ -189,8 +175,8 @@
         <parameter key="only_distinct" value="false"/>
         <parameter key="ignore_missings" value="true"/>
       </operator>
-      <operator activated="true" class="write_csv" compatibility="12.1.001" expanded="true" height="82" name="Write kontingencna LR train" width="90" x="1245" y="2492">
-        <parameter key="csv_file" value="%{projekt}/reports/results/05_kontingencna_LR_train_prah.csv"/>
+      <operator activated="true" class="write_csv" compatibility="12.1.001" expanded="true" name="Write kontingencna" x="1095" y="40">
+        <parameter key="csv_file" value="%{projekt}/reports/results/05_kontingencna_%{model}_%{mnozina}_prah.csv"/>
         <parameter key="column_separator" value=","/>
         <parameter key="write_attribute_names" value="true"/>
         <parameter key="quote_nominal_values" value="true"/>
@@ -199,7 +185,7 @@
         <parameter key="append_to_file" value="false"/>
         <parameter key="encoding" value="UTF-8"/>
       </operator>
-      <operator activated="true" class="select_attributes" compatibility="12.1.001" expanded="true" height="82" name="Predikcie LR train" width="90" x="1095" y="2513">
+      <operator activated="true" class="select_attributes" compatibility="12.1.001" expanded="true" name="Predikcie" x="945" y="160">
         <parameter key="attribute_filter_type" value="subset"/>
         <parameter key="attribute" value=""/>
         <parameter key="attributes" value="isFraud|prediction(isFraud)|confidence(1)|amount"/>
@@ -213,8 +199,8 @@
         <parameter key="invert_selection" value="false"/>
         <parameter key="include_special_attributes" value="true"/>
       </operator>
-      <operator activated="true" class="write_csv" compatibility="12.1.001" expanded="true" height="82" name="Write predikcie LR train" width="90" x="1245" y="2604">
-        <parameter key="csv_file" value="%{projekt}/reports/results/05_predikcie_LR_train_prah.csv"/>
+      <operator activated="true" class="write_csv" compatibility="12.1.001" expanded="true" name="Write predikcie" x="1095" y="160">
+        <parameter key="csv_file" value="%{projekt}/reports/results/05_predikcie_%{model}_%{mnozina}_prah.csv"/>
         <parameter key="column_separator" value=","/>
         <parameter key="write_attribute_names" value="true"/>
         <parameter key="quote_nominal_values" value="true"/>
@@ -223,481 +209,11 @@
         <parameter key="append_to_file" value="false"/>
         <parameter key="encoding" value="UTF-8"/>
       </operator>
-      <operator activated="true" class="apply_model" compatibility="12.1.001" expanded="true" height="82" name="Apply LR test" width="90" x="645" y="2398">
-        <list key="application_parameters"/>
-      </operator>
-      <operator activated="true" class="apply_threshold" compatibility="12.1.001" expanded="true" height="82" name="Apply Threshold LR test" width="90" x="795" y="2268"/>
-      <operator activated="true" class="performance_binominal_classification" compatibility="12.1.001" expanded="true" height="82" name="Performance LR test (ladeny prah)" width="90" x="945" y="2268">
-        <parameter key="manually_set_positive_class" value="false"/>
-        <parameter key="main_criterion" value="first"/>
-        <parameter key="accuracy" value="true"/>
-        <parameter key="classification_error" value="false"/>
-        <parameter key="kappa" value="false"/>
-        <parameter key="AUC (optimistic)" value="false"/>
-        <parameter key="AUC" value="true"/>
-        <parameter key="AUC (pessimistic)" value="false"/>
-        <parameter key="precision" value="true"/>
-        <parameter key="recall" value="true"/>
-        <parameter key="lift" value="false"/>
-        <parameter key="fallout" value="false"/>
-        <parameter key="f_measure" value="true"/>
-        <parameter key="false_positive" value="false"/>
-        <parameter key="false_negative" value="false"/>
-        <parameter key="true_positive" value="false"/>
-        <parameter key="true_negative" value="false"/>
-        <parameter key="sensitivity" value="true"/>
-        <parameter key="specificity" value="true"/>
-        <parameter key="youden" value="false"/>
-        <parameter key="positive_predictive_value" value="false"/>
-        <parameter key="negative_predictive_value" value="false"/>
-        <parameter key="psep" value="false"/>
-        <parameter key="skip_undefined_labels" value="true"/>
-        <parameter key="use_example_weights" value="false"/>
-      </operator>
-      <operator activated="true" class="multiply" compatibility="12.1.001" expanded="true" height="103" name="Multiply LR test" width="90" x="1095" y="2268"/>
-      <operator activated="true" class="aggregate" compatibility="11.1.001" expanded="true" height="82" name="Kontingencna LR test" width="90" x="1245" y="2268">
-        <parameter key="use_default_aggregation" value="false"/>
-        <parameter key="attribute_filter_type" value="all"/>
-        <parameter key="attribute" value=""/>
-        <parameter key="attributes" value=""/>
-        <parameter key="use_except_expression" value="false"/>
-        <parameter key="value_type" value="attribute_value"/>
-        <parameter key="use_value_type_exception" value="false"/>
-        <parameter key="except_value_type" value="time"/>
-        <parameter key="block_type" value="attribute_block"/>
-        <parameter key="use_block_type_exception" value="false"/>
-        <parameter key="except_block_type" value="value_matrix_row_start"/>
-        <parameter key="invert_selection" value="false"/>
-        <parameter key="include_special_attributes" value="true"/>
-        <parameter key="default_aggregation_function" value="average"/>
-        <list key="aggregation_attributes">
-          <parameter key="isFraud" value="count"/>
-          <parameter key="amount" value="sum"/>
-        </list>
-        <parameter key="group_by_attributes" value="isFraud|prediction(isFraud)"/>
-        <parameter key="count_all_combinations" value="false"/>
-        <parameter key="only_distinct" value="false"/>
-        <parameter key="ignore_missings" value="true"/>
-      </operator>
-      <operator activated="true" class="write_csv" compatibility="12.1.001" expanded="true" height="82" name="Write kontingencna LR test" width="90" x="1395" y="2268">
-        <parameter key="csv_file" value="%{projekt}/reports/results/05_kontingencna_LR_test_prah.csv"/>
-        <parameter key="column_separator" value=","/>
-        <parameter key="write_attribute_names" value="true"/>
-        <parameter key="quote_nominal_values" value="true"/>
-        <parameter key="format_date_attributes" value="true"/>
-        <parameter key="date_format" value="yyyy-MM-dd HH:mm:ss"/>
-        <parameter key="append_to_file" value="false"/>
-        <parameter key="encoding" value="UTF-8"/>
-      </operator>
-      <operator activated="true" class="select_attributes" compatibility="12.1.001" expanded="true" height="82" name="Predikcie LR test" width="90" x="1245" y="2380">
-        <parameter key="attribute_filter_type" value="subset"/>
-        <parameter key="attribute" value=""/>
-        <parameter key="attributes" value="isFraud|prediction(isFraud)|confidence(1)|amount"/>
-        <parameter key="use_except_expression" value="false"/>
-        <parameter key="value_type" value="attribute_value"/>
-        <parameter key="use_value_type_exception" value="false"/>
-        <parameter key="except_value_type" value="time"/>
-        <parameter key="block_type" value="attribute_block"/>
-        <parameter key="use_block_type_exception" value="false"/>
-        <parameter key="except_block_type" value="value_matrix_row_start"/>
-        <parameter key="invert_selection" value="false"/>
-        <parameter key="include_special_attributes" value="true"/>
-      </operator>
-      <operator activated="true" class="write_csv" compatibility="12.1.001" expanded="true" height="82" name="Write predikcie LR test" width="90" x="1395" y="2380">
-        <parameter key="csv_file" value="%{projekt}/reports/results/05_predikcie_LR_test_prah.csv"/>
-        <parameter key="column_separator" value=","/>
-        <parameter key="write_attribute_names" value="true"/>
-        <parameter key="quote_nominal_values" value="true"/>
-        <parameter key="format_date_attributes" value="true"/>
-        <parameter key="date_format" value="yyyy-MM-dd HH:mm:ss"/>
-        <parameter key="append_to_file" value="false"/>
-        <parameter key="encoding" value="UTF-8"/>
-      </operator>
-      <operator activated="true" class="retrieve" compatibility="12.1.001" expanded="true" height="68" name="Model DT" width="90" x="195" y="1306">
-        <parameter key="repository_entry" value="../models/DT_S1_opt"/>
-      </operator>
-      <operator activated="true" class="apply_model" compatibility="12.1.001" expanded="true" height="82" name="Apply valid DT" width="90" x="345" y="1306">
-        <list key="application_parameters"/>
-      </operator>
-      <operator activated="true" class="multiply" compatibility="12.1.001" expanded="true" height="103" name="Multiply valid pred DT" width="90" x="495" y="1306"/>
-      <operator activated="true" class="select_attributes" compatibility="12.1.001" expanded="true" height="82" name="Predikcie valid DT" width="90" x="645" y="1306">
-        <parameter key="attribute_filter_type" value="subset"/>
-        <parameter key="attribute" value=""/>
-        <parameter key="attributes" value="isFraud|confidence(1)|amount"/>
-        <parameter key="use_except_expression" value="false"/>
-        <parameter key="value_type" value="attribute_value"/>
-        <parameter key="use_value_type_exception" value="false"/>
-        <parameter key="except_value_type" value="time"/>
-        <parameter key="block_type" value="attribute_block"/>
-        <parameter key="use_block_type_exception" value="false"/>
-        <parameter key="except_block_type" value="value_matrix_row_start"/>
-        <parameter key="invert_selection" value="false"/>
-        <parameter key="include_special_attributes" value="true"/>
-      </operator>
-      <operator activated="true" class="write_csv" compatibility="12.1.001" expanded="true" height="82" name="Write predikcie valid DT" width="90" x="795" y="1306">
-        <parameter key="csv_file" value="%{projekt}/reports/results/05_predikcie_DT_valid.csv"/>
-        <parameter key="column_separator" value=","/>
-        <parameter key="write_attribute_names" value="true"/>
-        <parameter key="quote_nominal_values" value="true"/>
-        <parameter key="format_date_attributes" value="true"/>
-        <parameter key="date_format" value="yyyy-MM-dd HH:mm:ss"/>
-        <parameter key="append_to_file" value="false"/>
-        <parameter key="encoding" value="UTF-8"/>
-      </operator>
-      <operator activated="true" class="filter_examples" compatibility="12.1.001" expanded="true" height="103" name="Len podvody DT" width="90" x="645" y="1418">
-        <parameter key="parameter_expression" value=""/>
-        <parameter key="condition_class" value="custom_filters"/>
-        <parameter key="invert_filter" value="false"/>
-        <list key="filters_list">
-          <parameter key="filters_entry_key" value="isFraud.equals.1"/>
-        </list>
-        <parameter key="filters_logic_and" value="true"/>
-        <parameter key="filters_check_metadata" value="true"/>
-      </operator>
-      <operator activated="true" class="sort" compatibility="12.1.001" expanded="true" height="82" name="Zorad podla skore DT" width="90" x="795" y="1418">
-        <parameter key="attribute_name" value="confidence(1)"/>
-        <parameter key="sorting_direction" value="increasing"/>
-      </operator>
-      <operator activated="true" class="extract_macro" compatibility="12.1.001" expanded="true" height="68" name="Pocet podvodov DT" width="90" x="945" y="1418">
-        <parameter key="macro" value="n_DT"/>
-        <parameter key="macro_type" value="number_of_examples"/>
-        <parameter key="statistics" value="average"/>
-        <parameter key="attribute_name" value=""/>
-        <list key="additional_macros"/>
-      </operator>
-      <operator activated="true" class="generate_macro" compatibility="12.1.001" expanded="true" height="82" name="Index k DT" width="90" x="1095" y="1418">
-        <list key="function_descriptions">
-          <parameter key="k_DT" value="floor(0.05 * eval(%{n_DT})) + 1"/>
-        </list>
-      </operator>
-      <operator activated="true" class="extract_macro" compatibility="12.1.001" expanded="true" height="68" name="Prah DT" width="90" x="1245" y="1418">
-        <parameter key="macro" value="prah_DT"/>
-        <parameter key="macro_type" value="data_value"/>
-        <parameter key="statistics" value="average"/>
-        <parameter key="attribute_name" value="confidence(1)"/>
-        <parameter key="example_index" value="%{k_DT}"/>
-        <list key="additional_macros"/>
-      </operator>
-      <operator activated="true" class="filter_example_range" compatibility="12.1.001" expanded="true" height="82" name="Riadok k DT" width="90" x="1395" y="1418">
-        <parameter key="first_example" value="%{k_DT}"/>
-        <parameter key="last_example" value="%{k_DT}"/>
-        <parameter key="invert_filter" value="false"/>
-      </operator>
-      <operator activated="true" class="generate_attributes" compatibility="12.1.001" expanded="true" height="82" name="Nazov modelu DT" width="90" x="1545" y="1418">
-        <list key="function_descriptions">
-          <parameter key="model" value="&quot;DT&quot;"/>
-          <parameter key="pocet_podvodov_valid" value="eval(%{n_DT})"/>
-          <parameter key="k" value="eval(%{k_DT})"/>
-        </list>
-        <parameter key="keep_all" value="true"/>
-      </operator>
-      <operator activated="true" class="select_attributes" compatibility="12.1.001" expanded="true" height="82" name="Stlpce prahu DT" width="90" x="1695" y="1418">
-        <parameter key="attribute_filter_type" value="subset"/>
-        <parameter key="attribute" value=""/>
-        <parameter key="attributes" value="model|pocet_podvodov_valid|k|confidence(1)"/>
-        <parameter key="use_except_expression" value="false"/>
-        <parameter key="value_type" value="attribute_value"/>
-        <parameter key="use_value_type_exception" value="false"/>
-        <parameter key="except_value_type" value="time"/>
-        <parameter key="block_type" value="attribute_block"/>
-        <parameter key="use_block_type_exception" value="false"/>
-        <parameter key="except_block_type" value="value_matrix_row_start"/>
-        <parameter key="invert_selection" value="false"/>
-        <parameter key="include_special_attributes" value="true"/>
-      </operator>
-      <operator activated="true" class="rename" compatibility="12.1.001" expanded="true" height="82" name="Premenuj na prah DT" width="90" x="1845" y="1418">
-        <parameter key="old_name" value="confidence(1)"/>
-        <parameter key="new_name" value="prah"/>
-        <list key="rename_additional_attributes"/>
-      </operator>
-      <operator activated="true" class="create_threshold" compatibility="12.1.001" expanded="true" height="68" name="Create Threshold DT" width="90" x="45" y="1307">
-        <parameter key="threshold" value="%{prah_DT}"/>
-        <parameter key="first_class" value="0"/>
-        <parameter key="second_class" value="1"/>
-      </operator>
-      <operator activated="true" class="multiply" compatibility="12.1.001" expanded="true" height="103" name="Multiply prah DT" width="90" x="195" y="1404"/>
-      <operator activated="true" class="apply_model" compatibility="12.1.001" expanded="true" height="82" name="Apply DT train" width="90" x="495" y="1439">
-        <list key="application_parameters"/>
-      </operator>
-      <operator activated="true" class="apply_threshold" compatibility="12.1.001" expanded="true" height="82" name="Apply Threshold DT train" width="90" x="645" y="1551"/>
-      <operator activated="true" class="performance_binominal_classification" compatibility="12.1.001" expanded="true" height="82" name="Performance DT train (ladeny prah)" width="90" x="795" y="1645">
-        <parameter key="manually_set_positive_class" value="false"/>
-        <parameter key="main_criterion" value="first"/>
-        <parameter key="accuracy" value="true"/>
-        <parameter key="classification_error" value="false"/>
-        <parameter key="kappa" value="false"/>
-        <parameter key="AUC (optimistic)" value="false"/>
-        <parameter key="AUC" value="true"/>
-        <parameter key="AUC (pessimistic)" value="false"/>
-        <parameter key="precision" value="true"/>
-        <parameter key="recall" value="true"/>
-        <parameter key="lift" value="false"/>
-        <parameter key="fallout" value="false"/>
-        <parameter key="f_measure" value="true"/>
-        <parameter key="false_positive" value="false"/>
-        <parameter key="false_negative" value="false"/>
-        <parameter key="true_positive" value="false"/>
-        <parameter key="true_negative" value="false"/>
-        <parameter key="sensitivity" value="true"/>
-        <parameter key="specificity" value="true"/>
-        <parameter key="youden" value="false"/>
-        <parameter key="positive_predictive_value" value="false"/>
-        <parameter key="negative_predictive_value" value="false"/>
-        <parameter key="psep" value="false"/>
-        <parameter key="skip_undefined_labels" value="true"/>
-        <parameter key="use_example_weights" value="false"/>
-      </operator>
-      <operator activated="true" class="multiply" compatibility="12.1.001" expanded="true" height="103" name="Multiply DT train" width="90" x="945" y="1645"/>
-      <operator activated="true" class="aggregate" compatibility="11.1.001" expanded="true" height="82" name="Kontingencna DT train" width="90" x="1095" y="1666">
-        <parameter key="use_default_aggregation" value="false"/>
-        <parameter key="attribute_filter_type" value="all"/>
-        <parameter key="attribute" value=""/>
-        <parameter key="attributes" value=""/>
-        <parameter key="use_except_expression" value="false"/>
-        <parameter key="value_type" value="attribute_value"/>
-        <parameter key="use_value_type_exception" value="false"/>
-        <parameter key="except_value_type" value="time"/>
-        <parameter key="block_type" value="attribute_block"/>
-        <parameter key="use_block_type_exception" value="false"/>
-        <parameter key="except_block_type" value="value_matrix_row_start"/>
-        <parameter key="invert_selection" value="false"/>
-        <parameter key="include_special_attributes" value="true"/>
-        <parameter key="default_aggregation_function" value="average"/>
-        <list key="aggregation_attributes">
-          <parameter key="isFraud" value="count"/>
-          <parameter key="amount" value="sum"/>
-        </list>
-        <parameter key="group_by_attributes" value="isFraud|prediction(isFraud)"/>
-        <parameter key="count_all_combinations" value="false"/>
-        <parameter key="only_distinct" value="false"/>
-        <parameter key="ignore_missings" value="true"/>
-      </operator>
-      <operator activated="true" class="write_csv" compatibility="12.1.001" expanded="true" height="82" name="Write kontingencna DT train" width="90" x="1245" y="1757">
-        <parameter key="csv_file" value="%{projekt}/reports/results/05_kontingencna_DT_train_prah.csv"/>
-        <parameter key="column_separator" value=","/>
-        <parameter key="write_attribute_names" value="true"/>
-        <parameter key="quote_nominal_values" value="true"/>
-        <parameter key="format_date_attributes" value="true"/>
-        <parameter key="date_format" value="yyyy-MM-dd HH:mm:ss"/>
-        <parameter key="append_to_file" value="false"/>
-        <parameter key="encoding" value="UTF-8"/>
-      </operator>
-      <operator activated="true" class="select_attributes" compatibility="12.1.001" expanded="true" height="82" name="Predikcie DT train" width="90" x="1095" y="1778">
-        <parameter key="attribute_filter_type" value="subset"/>
-        <parameter key="attribute" value=""/>
-        <parameter key="attributes" value="isFraud|prediction(isFraud)|confidence(1)|amount"/>
-        <parameter key="use_except_expression" value="false"/>
-        <parameter key="value_type" value="attribute_value"/>
-        <parameter key="use_value_type_exception" value="false"/>
-        <parameter key="except_value_type" value="time"/>
-        <parameter key="block_type" value="attribute_block"/>
-        <parameter key="use_block_type_exception" value="false"/>
-        <parameter key="except_block_type" value="value_matrix_row_start"/>
-        <parameter key="invert_selection" value="false"/>
-        <parameter key="include_special_attributes" value="true"/>
-      </operator>
-      <operator activated="true" class="write_csv" compatibility="12.1.001" expanded="true" height="82" name="Write predikcie DT train" width="90" x="1245" y="1869">
-        <parameter key="csv_file" value="%{projekt}/reports/results/05_predikcie_DT_train_prah.csv"/>
-        <parameter key="column_separator" value=","/>
-        <parameter key="write_attribute_names" value="true"/>
-        <parameter key="quote_nominal_values" value="true"/>
-        <parameter key="format_date_attributes" value="true"/>
-        <parameter key="date_format" value="yyyy-MM-dd HH:mm:ss"/>
-        <parameter key="append_to_file" value="false"/>
-        <parameter key="encoding" value="UTF-8"/>
-      </operator>
-      <operator activated="true" class="apply_model" compatibility="12.1.001" expanded="true" height="82" name="Apply DT test" width="90" x="645" y="1663">
-        <list key="application_parameters"/>
-      </operator>
-      <operator activated="true" class="apply_threshold" compatibility="12.1.001" expanded="true" height="82" name="Apply Threshold DT test" width="90" x="795" y="1533"/>
-      <operator activated="true" class="performance_binominal_classification" compatibility="12.1.001" expanded="true" height="82" name="Performance DT test (ladeny prah)" width="90" x="945" y="1533">
-        <parameter key="manually_set_positive_class" value="false"/>
-        <parameter key="main_criterion" value="first"/>
-        <parameter key="accuracy" value="true"/>
-        <parameter key="classification_error" value="false"/>
-        <parameter key="kappa" value="false"/>
-        <parameter key="AUC (optimistic)" value="false"/>
-        <parameter key="AUC" value="true"/>
-        <parameter key="AUC (pessimistic)" value="false"/>
-        <parameter key="precision" value="true"/>
-        <parameter key="recall" value="true"/>
-        <parameter key="lift" value="false"/>
-        <parameter key="fallout" value="false"/>
-        <parameter key="f_measure" value="true"/>
-        <parameter key="false_positive" value="false"/>
-        <parameter key="false_negative" value="false"/>
-        <parameter key="true_positive" value="false"/>
-        <parameter key="true_negative" value="false"/>
-        <parameter key="sensitivity" value="true"/>
-        <parameter key="specificity" value="true"/>
-        <parameter key="youden" value="false"/>
-        <parameter key="positive_predictive_value" value="false"/>
-        <parameter key="negative_predictive_value" value="false"/>
-        <parameter key="psep" value="false"/>
-        <parameter key="skip_undefined_labels" value="true"/>
-        <parameter key="use_example_weights" value="false"/>
-      </operator>
-      <operator activated="true" class="multiply" compatibility="12.1.001" expanded="true" height="103" name="Multiply DT test" width="90" x="1095" y="1533"/>
-      <operator activated="true" class="aggregate" compatibility="11.1.001" expanded="true" height="82" name="Kontingencna DT test" width="90" x="1245" y="1533">
-        <parameter key="use_default_aggregation" value="false"/>
-        <parameter key="attribute_filter_type" value="all"/>
-        <parameter key="attribute" value=""/>
-        <parameter key="attributes" value=""/>
-        <parameter key="use_except_expression" value="false"/>
-        <parameter key="value_type" value="attribute_value"/>
-        <parameter key="use_value_type_exception" value="false"/>
-        <parameter key="except_value_type" value="time"/>
-        <parameter key="block_type" value="attribute_block"/>
-        <parameter key="use_block_type_exception" value="false"/>
-        <parameter key="except_block_type" value="value_matrix_row_start"/>
-        <parameter key="invert_selection" value="false"/>
-        <parameter key="include_special_attributes" value="true"/>
-        <parameter key="default_aggregation_function" value="average"/>
-        <list key="aggregation_attributes">
-          <parameter key="isFraud" value="count"/>
-          <parameter key="amount" value="sum"/>
-        </list>
-        <parameter key="group_by_attributes" value="isFraud|prediction(isFraud)"/>
-        <parameter key="count_all_combinations" value="false"/>
-        <parameter key="only_distinct" value="false"/>
-        <parameter key="ignore_missings" value="true"/>
-      </operator>
-      <operator activated="true" class="write_csv" compatibility="12.1.001" expanded="true" height="82" name="Write kontingencna DT test" width="90" x="1395" y="1533">
-        <parameter key="csv_file" value="%{projekt}/reports/results/05_kontingencna_DT_test_prah.csv"/>
-        <parameter key="column_separator" value=","/>
-        <parameter key="write_attribute_names" value="true"/>
-        <parameter key="quote_nominal_values" value="true"/>
-        <parameter key="format_date_attributes" value="true"/>
-        <parameter key="date_format" value="yyyy-MM-dd HH:mm:ss"/>
-        <parameter key="append_to_file" value="false"/>
-        <parameter key="encoding" value="UTF-8"/>
-      </operator>
-      <operator activated="true" class="select_attributes" compatibility="12.1.001" expanded="true" height="82" name="Predikcie DT test" width="90" x="1245" y="1645">
-        <parameter key="attribute_filter_type" value="subset"/>
-        <parameter key="attribute" value=""/>
-        <parameter key="attributes" value="isFraud|prediction(isFraud)|confidence(1)|amount"/>
-        <parameter key="use_except_expression" value="false"/>
-        <parameter key="value_type" value="attribute_value"/>
-        <parameter key="use_value_type_exception" value="false"/>
-        <parameter key="except_value_type" value="time"/>
-        <parameter key="block_type" value="attribute_block"/>
-        <parameter key="use_block_type_exception" value="false"/>
-        <parameter key="except_block_type" value="value_matrix_row_start"/>
-        <parameter key="invert_selection" value="false"/>
-        <parameter key="include_special_attributes" value="true"/>
-      </operator>
-      <operator activated="true" class="write_csv" compatibility="12.1.001" expanded="true" height="82" name="Write predikcie DT test" width="90" x="1395" y="1645">
-        <parameter key="csv_file" value="%{projekt}/reports/results/05_predikcie_DT_test_prah.csv"/>
-        <parameter key="column_separator" value=","/>
-        <parameter key="write_attribute_names" value="true"/>
-        <parameter key="quote_nominal_values" value="true"/>
-        <parameter key="format_date_attributes" value="true"/>
-        <parameter key="date_format" value="yyyy-MM-dd HH:mm:ss"/>
-        <parameter key="append_to_file" value="false"/>
-        <parameter key="encoding" value="UTF-8"/>
-      </operator>
-      <operator activated="true" class="retrieve" compatibility="12.1.001" expanded="true" height="68" name="Model GBT" width="90" x="195" y="568">
-        <parameter key="repository_entry" value="../models/GBT_S1_opt"/>
-      </operator>
-      <operator activated="true" class="apply_model" compatibility="12.1.001" expanded="true" height="82" name="Apply valid GBT" width="90" x="345" y="568">
-        <list key="application_parameters"/>
-      </operator>
-      <operator activated="true" class="multiply" compatibility="12.1.001" expanded="true" height="103" name="Multiply valid pred GBT" width="90" x="495" y="568"/>
-      <operator activated="true" class="select_attributes" compatibility="12.1.001" expanded="true" height="82" name="Predikcie valid GBT" width="90" x="645" y="568">
-        <parameter key="attribute_filter_type" value="subset"/>
-        <parameter key="attribute" value=""/>
-        <parameter key="attributes" value="isFraud|confidence(1)|amount"/>
-        <parameter key="use_except_expression" value="false"/>
-        <parameter key="value_type" value="attribute_value"/>
-        <parameter key="use_value_type_exception" value="false"/>
-        <parameter key="except_value_type" value="time"/>
-        <parameter key="block_type" value="attribute_block"/>
-        <parameter key="use_block_type_exception" value="false"/>
-        <parameter key="except_block_type" value="value_matrix_row_start"/>
-        <parameter key="invert_selection" value="false"/>
-        <parameter key="include_special_attributes" value="true"/>
-      </operator>
-      <operator activated="true" class="write_csv" compatibility="12.1.001" expanded="true" height="82" name="Write predikcie valid GBT" width="90" x="795" y="568">
-        <parameter key="csv_file" value="%{projekt}/reports/results/05_predikcie_GBT_valid.csv"/>
-        <parameter key="column_separator" value=","/>
-        <parameter key="write_attribute_names" value="true"/>
-        <parameter key="quote_nominal_values" value="true"/>
-        <parameter key="format_date_attributes" value="true"/>
-        <parameter key="date_format" value="yyyy-MM-dd HH:mm:ss"/>
-        <parameter key="append_to_file" value="false"/>
-        <parameter key="encoding" value="UTF-8"/>
-      </operator>
-      <operator activated="true" class="filter_examples" compatibility="12.1.001" expanded="true" height="103" name="Len podvody GBT" width="90" x="645" y="680">
-        <parameter key="parameter_expression" value=""/>
-        <parameter key="condition_class" value="custom_filters"/>
-        <parameter key="invert_filter" value="false"/>
-        <list key="filters_list">
-          <parameter key="filters_entry_key" value="isFraud.equals.1"/>
-        </list>
-        <parameter key="filters_logic_and" value="true"/>
-        <parameter key="filters_check_metadata" value="true"/>
-      </operator>
-      <operator activated="true" class="sort" compatibility="12.1.001" expanded="true" height="82" name="Zorad podla skore GBT" width="90" x="795" y="680">
-        <parameter key="attribute_name" value="confidence(1)"/>
-        <parameter key="sorting_direction" value="increasing"/>
-      </operator>
-      <operator activated="true" class="extract_macro" compatibility="12.1.001" expanded="true" height="68" name="Pocet podvodov GBT" width="90" x="945" y="680">
-        <parameter key="macro" value="n_GBT"/>
-        <parameter key="macro_type" value="number_of_examples"/>
-        <parameter key="statistics" value="average"/>
-        <parameter key="attribute_name" value=""/>
-        <list key="additional_macros"/>
-      </operator>
-      <operator activated="true" class="generate_macro" compatibility="12.1.001" expanded="true" height="82" name="Index k GBT" width="90" x="1095" y="680">
-        <list key="function_descriptions">
-          <parameter key="k_GBT" value="floor(0.05 * eval(%{n_GBT})) + 1"/>
-        </list>
-      </operator>
-      <operator activated="true" class="extract_macro" compatibility="12.1.001" expanded="true" height="68" name="Prah GBT" width="90" x="1245" y="680">
-        <parameter key="macro" value="prah_GBT"/>
-        <parameter key="macro_type" value="data_value"/>
-        <parameter key="statistics" value="average"/>
-        <parameter key="attribute_name" value="confidence(1)"/>
-        <parameter key="example_index" value="%{k_GBT}"/>
-        <list key="additional_macros"/>
-      </operator>
-      <operator activated="true" class="filter_example_range" compatibility="12.1.001" expanded="true" height="82" name="Riadok k GBT" width="90" x="1395" y="680">
-        <parameter key="first_example" value="%{k_GBT}"/>
-        <parameter key="last_example" value="%{k_GBT}"/>
-        <parameter key="invert_filter" value="false"/>
-      </operator>
-      <operator activated="true" class="generate_attributes" compatibility="12.1.001" expanded="true" height="82" name="Nazov modelu GBT" width="90" x="1545" y="680">
-        <list key="function_descriptions">
-          <parameter key="model" value="&quot;GBT&quot;"/>
-          <parameter key="pocet_podvodov_valid" value="eval(%{n_GBT})"/>
-          <parameter key="k" value="eval(%{k_GBT})"/>
-        </list>
-        <parameter key="keep_all" value="true"/>
-      </operator>
-      <operator activated="true" class="select_attributes" compatibility="12.1.001" expanded="true" height="82" name="Stlpce prahu GBT" width="90" x="1695" y="680">
-        <parameter key="attribute_filter_type" value="subset"/>
-        <parameter key="attribute" value=""/>
-        <parameter key="attributes" value="model|pocet_podvodov_valid|k|confidence(1)"/>
-        <parameter key="use_except_expression" value="false"/>
-        <parameter key="value_type" value="attribute_value"/>
-        <parameter key="use_value_type_exception" value="false"/>
-        <parameter key="except_value_type" value="time"/>
-        <parameter key="block_type" value="attribute_block"/>
-        <parameter key="use_block_type_exception" value="false"/>
-        <parameter key="except_block_type" value="value_matrix_row_start"/>
-        <parameter key="invert_selection" value="false"/>
-        <parameter key="include_special_attributes" value="true"/>
-      </operator>
-      <operator activated="true" class="rename" compatibility="12.1.001" expanded="true" height="82" name="Premenuj na prah GBT" width="90" x="1845" y="680">
-        <parameter key="old_name" value="confidence(1)"/>
-        <parameter key="new_name" value="prah"/>
-        <list key="rename_additional_attributes"/>
-      </operator>
-      <operator activated="true" class="append" compatibility="12.1.001" expanded="true" height="124" name="Prahy spolu" width="90" x="1995" y="53">
+      <connect from_port="input 1" to_op="Mnozina" to_port="through 1"/><connect from_op="Mnozina" from_port="through 1" to_op="Apply Model" to_port="model"/><connect from_op="Retrieve mnozina" from_port="output" to_op="Apply Model" to_port="unlabelled data"/><connect from_op="Apply Model" from_port="labelled data" to_op="Apply Threshold" to_port="example set"/><connect from_port="input 2" to_op="Apply Threshold" to_port="threshold"/><connect from_op="Apply Threshold" from_port="example set" to_op="Performance" to_port="labelled data"/><connect from_op="Performance" from_port="example set" to_op="Multiply" to_port="input"/><connect from_op="Performance" from_port="performance" to_port="output 1"/><connect from_op="Multiply" from_port="output 1" to_op="Kontingencna tabulka" to_port="example set input"/><connect from_op="Multiply" from_port="output 2" to_op="Predikcie" to_port="example set input"/><connect from_op="Kontingencna tabulka" from_port="example set output" to_op="Write kontingencna" to_port="input"/><connect from_op="Predikcie" from_port="example set output" to_op="Write predikcie" to_port="input"/></process></operator><connect from_op="Retrieve model" from_port="output" to_op="Apply valid" to_port="model"/><connect from_port="input 1" to_op="Model" to_port="through 1"/><connect from_op="Model" from_port="through 1" to_op="Apply valid" to_port="unlabelled data"/><connect from_op="Apply valid" from_port="labelled data" to_op="Multiply valid pred" to_port="input"/><connect from_op="Apply valid" from_port="model" to_op="Vyhodnotenie" to_port="input 1"/><connect from_op="Multiply valid pred" from_port="output 1" to_op="Len podvody" to_port="example set input"/><connect from_op="Multiply valid pred" from_port="output 2" to_op="Predikcie valid" to_port="example set input"/><connect from_op="Predikcie valid" from_port="example set output" to_op="Write predikcie valid" to_port="input"/><connect from_op="Len podvody" from_port="example set output" to_op="Zorad podla skore" to_port="example set input"/><connect from_op="Zorad podla skore" from_port="example set output" to_op="Pocet podvodov" to_port="example set"/><connect from_op="Pocet podvodov" from_port="example set" to_op="Index k" to_port="through 1"/><connect from_op="Index k" from_port="through 1" to_op="Prah" to_port="example set"/><connect from_op="Prah" from_port="example set" to_op="Riadok k" to_port="example set input"/><connect from_op="Riadok k" from_port="example set output" to_op="Nazov modelu" to_port="example set input"/><connect from_op="Nazov modelu" from_port="example set output" to_op="Stlpce prahu" to_port="example set input"/><connect from_op="Stlpce prahu" from_port="example set output" to_op="Premenuj na prah" to_port="example set input"/><connect from_op="Premenuj na prah" from_port="example set output" to_port="output 1"/><connect from_op="Create Threshold" from_port="output" to_op="Vyhodnotenie" to_port="input 2"/><connect from_op="Vyhodnotenie" from_port="output 1" to_port="output 2"/></process></operator><operator activated="true" class="append" compatibility="12.1.001" expanded="true" name="Prahy spolu" x="400" y="40">
         <parameter key="data_management" value="auto"/>
         <parameter key="merge_type" value="all"/>
       </operator>
-      <operator activated="true" class="write_csv" compatibility="12.1.001" expanded="true" height="82" name="Write prahy" width="90" x="2145" y="53">
+      <operator activated="true" class="write_csv" compatibility="12.1.001" expanded="true" name="Write prahy" x="550" y="40">
         <parameter key="csv_file" value="%{projekt}/reports/results/05_prahy.csv"/>
         <parameter key="column_separator" value=","/>
         <parameter key="write_attribute_names" value="true"/>
@@ -707,320 +223,6 @@
         <parameter key="append_to_file" value="false"/>
         <parameter key="encoding" value="UTF-8"/>
       </operator>
-      <operator activated="true" class="create_threshold" compatibility="12.1.001" expanded="true" height="68" name="Create Threshold GBT" width="90" x="45" y="569">
-        <parameter key="threshold" value="%{prah_GBT}"/>
-        <parameter key="first_class" value="0"/>
-        <parameter key="second_class" value="1"/>
-      </operator>
-      <operator activated="true" class="multiply" compatibility="12.1.001" expanded="true" height="103" name="Multiply prah GBT" width="90" x="195" y="666"/>
-      <operator activated="true" class="apply_model" compatibility="12.1.001" expanded="true" height="82" name="Apply GBT train" width="90" x="495" y="701">
-        <list key="application_parameters"/>
-      </operator>
-      <operator activated="true" class="apply_threshold" compatibility="12.1.001" expanded="true" height="82" name="Apply Threshold GBT train" width="90" x="645" y="813"/>
-      <operator activated="true" class="performance_binominal_classification" compatibility="12.1.001" expanded="true" height="82" name="Performance GBT train (ladeny prah)" width="90" x="795" y="907">
-        <parameter key="manually_set_positive_class" value="false"/>
-        <parameter key="main_criterion" value="first"/>
-        <parameter key="accuracy" value="true"/>
-        <parameter key="classification_error" value="false"/>
-        <parameter key="kappa" value="false"/>
-        <parameter key="AUC (optimistic)" value="false"/>
-        <parameter key="AUC" value="true"/>
-        <parameter key="AUC (pessimistic)" value="false"/>
-        <parameter key="precision" value="true"/>
-        <parameter key="recall" value="true"/>
-        <parameter key="lift" value="false"/>
-        <parameter key="fallout" value="false"/>
-        <parameter key="f_measure" value="true"/>
-        <parameter key="false_positive" value="false"/>
-        <parameter key="false_negative" value="false"/>
-        <parameter key="true_positive" value="false"/>
-        <parameter key="true_negative" value="false"/>
-        <parameter key="sensitivity" value="true"/>
-        <parameter key="specificity" value="true"/>
-        <parameter key="youden" value="false"/>
-        <parameter key="positive_predictive_value" value="false"/>
-        <parameter key="negative_predictive_value" value="false"/>
-        <parameter key="psep" value="false"/>
-        <parameter key="skip_undefined_labels" value="true"/>
-        <parameter key="use_example_weights" value="false"/>
-      </operator>
-      <operator activated="true" class="multiply" compatibility="12.1.001" expanded="true" height="103" name="Multiply GBT train" width="90" x="945" y="907"/>
-      <operator activated="true" class="aggregate" compatibility="11.1.001" expanded="true" height="82" name="Kontingencna GBT train" width="90" x="1095" y="928">
-        <parameter key="use_default_aggregation" value="false"/>
-        <parameter key="attribute_filter_type" value="all"/>
-        <parameter key="attribute" value=""/>
-        <parameter key="attributes" value=""/>
-        <parameter key="use_except_expression" value="false"/>
-        <parameter key="value_type" value="attribute_value"/>
-        <parameter key="use_value_type_exception" value="false"/>
-        <parameter key="except_value_type" value="time"/>
-        <parameter key="block_type" value="attribute_block"/>
-        <parameter key="use_block_type_exception" value="false"/>
-        <parameter key="except_block_type" value="value_matrix_row_start"/>
-        <parameter key="invert_selection" value="false"/>
-        <parameter key="include_special_attributes" value="true"/>
-        <parameter key="default_aggregation_function" value="average"/>
-        <list key="aggregation_attributes">
-          <parameter key="isFraud" value="count"/>
-          <parameter key="amount" value="sum"/>
-        </list>
-        <parameter key="group_by_attributes" value="isFraud|prediction(isFraud)"/>
-        <parameter key="count_all_combinations" value="false"/>
-        <parameter key="only_distinct" value="false"/>
-        <parameter key="ignore_missings" value="true"/>
-      </operator>
-      <operator activated="true" class="write_csv" compatibility="12.1.001" expanded="true" height="82" name="Write kontingencna GBT train" width="90" x="1245" y="1019">
-        <parameter key="csv_file" value="%{projekt}/reports/results/05_kontingencna_GBT_train_prah.csv"/>
-        <parameter key="column_separator" value=","/>
-        <parameter key="write_attribute_names" value="true"/>
-        <parameter key="quote_nominal_values" value="true"/>
-        <parameter key="format_date_attributes" value="true"/>
-        <parameter key="date_format" value="yyyy-MM-dd HH:mm:ss"/>
-        <parameter key="append_to_file" value="false"/>
-        <parameter key="encoding" value="UTF-8"/>
-      </operator>
-      <operator activated="true" class="select_attributes" compatibility="12.1.001" expanded="true" height="82" name="Predikcie GBT train" width="90" x="1095" y="1040">
-        <parameter key="attribute_filter_type" value="subset"/>
-        <parameter key="attribute" value=""/>
-        <parameter key="attributes" value="isFraud|prediction(isFraud)|confidence(1)|amount"/>
-        <parameter key="use_except_expression" value="false"/>
-        <parameter key="value_type" value="attribute_value"/>
-        <parameter key="use_value_type_exception" value="false"/>
-        <parameter key="except_value_type" value="time"/>
-        <parameter key="block_type" value="attribute_block"/>
-        <parameter key="use_block_type_exception" value="false"/>
-        <parameter key="except_block_type" value="value_matrix_row_start"/>
-        <parameter key="invert_selection" value="false"/>
-        <parameter key="include_special_attributes" value="true"/>
-      </operator>
-      <operator activated="true" class="write_csv" compatibility="12.1.001" expanded="true" height="82" name="Write predikcie GBT train" width="90" x="1245" y="1131">
-        <parameter key="csv_file" value="%{projekt}/reports/results/05_predikcie_GBT_train_prah.csv"/>
-        <parameter key="column_separator" value=","/>
-        <parameter key="write_attribute_names" value="true"/>
-        <parameter key="quote_nominal_values" value="true"/>
-        <parameter key="format_date_attributes" value="true"/>
-        <parameter key="date_format" value="yyyy-MM-dd HH:mm:ss"/>
-        <parameter key="append_to_file" value="false"/>
-        <parameter key="encoding" value="UTF-8"/>
-      </operator>
-      <operator activated="true" class="apply_model" compatibility="12.1.001" expanded="true" height="82" name="Apply GBT test" width="90" x="645" y="925">
-        <list key="application_parameters"/>
-      </operator>
-      <operator activated="true" class="apply_threshold" compatibility="12.1.001" expanded="true" height="82" name="Apply Threshold GBT test" width="90" x="795" y="795"/>
-      <operator activated="true" class="performance_binominal_classification" compatibility="12.1.001" expanded="true" height="82" name="Performance GBT test (ladeny prah)" width="90" x="945" y="795">
-        <parameter key="manually_set_positive_class" value="false"/>
-        <parameter key="main_criterion" value="first"/>
-        <parameter key="accuracy" value="true"/>
-        <parameter key="classification_error" value="false"/>
-        <parameter key="kappa" value="false"/>
-        <parameter key="AUC (optimistic)" value="false"/>
-        <parameter key="AUC" value="true"/>
-        <parameter key="AUC (pessimistic)" value="false"/>
-        <parameter key="precision" value="true"/>
-        <parameter key="recall" value="true"/>
-        <parameter key="lift" value="false"/>
-        <parameter key="fallout" value="false"/>
-        <parameter key="f_measure" value="true"/>
-        <parameter key="false_positive" value="false"/>
-        <parameter key="false_negative" value="false"/>
-        <parameter key="true_positive" value="false"/>
-        <parameter key="true_negative" value="false"/>
-        <parameter key="sensitivity" value="true"/>
-        <parameter key="specificity" value="true"/>
-        <parameter key="youden" value="false"/>
-        <parameter key="positive_predictive_value" value="false"/>
-        <parameter key="negative_predictive_value" value="false"/>
-        <parameter key="psep" value="false"/>
-        <parameter key="skip_undefined_labels" value="true"/>
-        <parameter key="use_example_weights" value="false"/>
-      </operator>
-      <operator activated="true" class="multiply" compatibility="12.1.001" expanded="true" height="103" name="Multiply GBT test" width="90" x="1095" y="795"/>
-      <operator activated="true" class="aggregate" compatibility="11.1.001" expanded="true" height="82" name="Kontingencna GBT test" width="90" x="1245" y="795">
-        <parameter key="use_default_aggregation" value="false"/>
-        <parameter key="attribute_filter_type" value="all"/>
-        <parameter key="attribute" value=""/>
-        <parameter key="attributes" value=""/>
-        <parameter key="use_except_expression" value="false"/>
-        <parameter key="value_type" value="attribute_value"/>
-        <parameter key="use_value_type_exception" value="false"/>
-        <parameter key="except_value_type" value="time"/>
-        <parameter key="block_type" value="attribute_block"/>
-        <parameter key="use_block_type_exception" value="false"/>
-        <parameter key="except_block_type" value="value_matrix_row_start"/>
-        <parameter key="invert_selection" value="false"/>
-        <parameter key="include_special_attributes" value="true"/>
-        <parameter key="default_aggregation_function" value="average"/>
-        <list key="aggregation_attributes">
-          <parameter key="isFraud" value="count"/>
-          <parameter key="amount" value="sum"/>
-        </list>
-        <parameter key="group_by_attributes" value="isFraud|prediction(isFraud)"/>
-        <parameter key="count_all_combinations" value="false"/>
-        <parameter key="only_distinct" value="false"/>
-        <parameter key="ignore_missings" value="true"/>
-      </operator>
-      <operator activated="true" class="write_csv" compatibility="12.1.001" expanded="true" height="82" name="Write kontingencna GBT test" width="90" x="1395" y="795">
-        <parameter key="csv_file" value="%{projekt}/reports/results/05_kontingencna_GBT_test_prah.csv"/>
-        <parameter key="column_separator" value=","/>
-        <parameter key="write_attribute_names" value="true"/>
-        <parameter key="quote_nominal_values" value="true"/>
-        <parameter key="format_date_attributes" value="true"/>
-        <parameter key="date_format" value="yyyy-MM-dd HH:mm:ss"/>
-        <parameter key="append_to_file" value="false"/>
-        <parameter key="encoding" value="UTF-8"/>
-      </operator>
-      <operator activated="true" class="select_attributes" compatibility="12.1.001" expanded="true" height="82" name="Predikcie GBT test" width="90" x="1245" y="907">
-        <parameter key="attribute_filter_type" value="subset"/>
-        <parameter key="attribute" value=""/>
-        <parameter key="attributes" value="isFraud|prediction(isFraud)|confidence(1)|amount"/>
-        <parameter key="use_except_expression" value="false"/>
-        <parameter key="value_type" value="attribute_value"/>
-        <parameter key="use_value_type_exception" value="false"/>
-        <parameter key="except_value_type" value="time"/>
-        <parameter key="block_type" value="attribute_block"/>
-        <parameter key="use_block_type_exception" value="false"/>
-        <parameter key="except_block_type" value="value_matrix_row_start"/>
-        <parameter key="invert_selection" value="false"/>
-        <parameter key="include_special_attributes" value="true"/>
-      </operator>
-      <operator activated="true" class="write_csv" compatibility="12.1.001" expanded="true" height="82" name="Write predikcie GBT test" width="90" x="1395" y="907">
-        <parameter key="csv_file" value="%{projekt}/reports/results/05_predikcie_GBT_test_prah.csv"/>
-        <parameter key="column_separator" value=","/>
-        <parameter key="write_attribute_names" value="true"/>
-        <parameter key="quote_nominal_values" value="true"/>
-        <parameter key="format_date_attributes" value="true"/>
-        <parameter key="date_format" value="yyyy-MM-dd HH:mm:ss"/>
-        <parameter key="append_to_file" value="false"/>
-        <parameter key="encoding" value="UTF-8"/>
-      </operator>
-      <connect from_op="Retrieve valid_S1" from_port="output" to_op="Multiply valid" to_port="input"/>
-      <connect from_op="Retrieve train_S1" from_port="output" to_op="Multiply train" to_port="input"/>
-      <connect from_op="Retrieve test_S1" from_port="output" to_op="Multiply test" to_port="input"/>
-      <connect from_op="Multiply valid" from_port="output 1" to_op="Apply valid LR" to_port="unlabelled data"/>
-      <connect from_op="Multiply valid" from_port="output 2" to_op="Apply valid DT" to_port="unlabelled data"/>
-      <connect from_op="Multiply valid" from_port="output 3" to_op="Apply valid GBT" to_port="unlabelled data"/>
-      <connect from_op="Multiply train" from_port="output 1" to_op="Apply LR train" to_port="unlabelled data"/>
-      <connect from_op="Multiply train" from_port="output 2" to_op="Apply DT train" to_port="unlabelled data"/>
-      <connect from_op="Multiply train" from_port="output 3" to_op="Apply GBT train" to_port="unlabelled data"/>
-      <connect from_op="Multiply test" from_port="output 1" to_op="Apply LR test" to_port="unlabelled data"/>
-      <connect from_op="Multiply test" from_port="output 2" to_op="Apply DT test" to_port="unlabelled data"/>
-      <connect from_op="Multiply test" from_port="output 3" to_op="Apply GBT test" to_port="unlabelled data"/>
-      <connect from_op="Model LR" from_port="output" to_op="Apply valid LR" to_port="model"/>
-      <connect from_op="Apply valid LR" from_port="labelled data" to_op="Multiply valid pred LR" to_port="input"/>
-      <connect from_op="Apply valid LR" from_port="model" to_op="Apply LR train" to_port="model"/>
-      <connect from_op="Multiply valid pred LR" from_port="output 1" to_op="Len podvody LR" to_port="example set input"/>
-      <connect from_op="Multiply valid pred LR" from_port="output 2" to_op="Predikcie valid LR" to_port="example set input"/>
-      <connect from_op="Predikcie valid LR" from_port="example set output" to_op="Write predikcie valid LR" to_port="input"/>
-      <connect from_op="Len podvody LR" from_port="example set output" to_op="Zorad podla skore LR" to_port="example set input"/>
-      <connect from_op="Zorad podla skore LR" from_port="example set output" to_op="Pocet podvodov LR" to_port="example set"/>
-      <connect from_op="Pocet podvodov LR" from_port="example set" to_op="Index k LR" to_port="through 1"/>
-      <connect from_op="Index k LR" from_port="through 1" to_op="Prah LR" to_port="example set"/>
-      <connect from_op="Prah LR" from_port="example set" to_op="Riadok k LR" to_port="example set input"/>
-      <connect from_op="Riadok k LR" from_port="example set output" to_op="Nazov modelu LR" to_port="example set input"/>
-      <connect from_op="Nazov modelu LR" from_port="example set output" to_op="Stlpce prahu LR" to_port="example set input"/>
-      <connect from_op="Stlpce prahu LR" from_port="example set output" to_op="Premenuj na prah LR" to_port="example set input"/>
-      <connect from_op="Premenuj na prah LR" from_port="example set output" to_op="Prahy spolu" to_port="example set 1"/>
-      <connect from_op="Create Threshold LR" from_port="output" to_op="Multiply prah LR" to_port="input"/>
-      <connect from_op="Multiply prah LR" from_port="output 1" to_op="Apply Threshold LR train" to_port="threshold"/>
-      <connect from_op="Multiply prah LR" from_port="output 2" to_op="Apply Threshold LR test" to_port="threshold"/>
-      <connect from_op="Apply LR train" from_port="labelled data" to_op="Apply Threshold LR train" to_port="example set"/>
-      <connect from_op="Apply LR train" from_port="model" to_op="Apply LR test" to_port="model"/>
-      <connect from_op="Apply Threshold LR train" from_port="example set" to_op="Performance LR train (ladeny prah)" to_port="labelled data"/>
-      <connect from_op="Performance LR train (ladeny prah)" from_port="performance" to_port="result 1"/>
-      <connect from_op="Performance LR train (ladeny prah)" from_port="example set" to_op="Multiply LR train" to_port="input"/>
-      <connect from_op="Multiply LR train" from_port="output 1" to_op="Kontingencna LR train" to_port="example set input"/>
-      <connect from_op="Multiply LR train" from_port="output 2" to_op="Predikcie LR train" to_port="example set input"/>
-      <connect from_op="Kontingencna LR train" from_port="example set output" to_op="Write kontingencna LR train" to_port="input"/>
-      <connect from_op="Predikcie LR train" from_port="example set output" to_op="Write predikcie LR train" to_port="input"/>
-      <connect from_op="Apply LR test" from_port="labelled data" to_op="Apply Threshold LR test" to_port="example set"/>
-      <connect from_op="Apply Threshold LR test" from_port="example set" to_op="Performance LR test (ladeny prah)" to_port="labelled data"/>
-      <connect from_op="Performance LR test (ladeny prah)" from_port="performance" to_port="result 2"/>
-      <connect from_op="Performance LR test (ladeny prah)" from_port="example set" to_op="Multiply LR test" to_port="input"/>
-      <connect from_op="Multiply LR test" from_port="output 1" to_op="Kontingencna LR test" to_port="example set input"/>
-      <connect from_op="Multiply LR test" from_port="output 2" to_op="Predikcie LR test" to_port="example set input"/>
-      <connect from_op="Kontingencna LR test" from_port="example set output" to_op="Write kontingencna LR test" to_port="input"/>
-      <connect from_op="Predikcie LR test" from_port="example set output" to_op="Write predikcie LR test" to_port="input"/>
-      <connect from_op="Model DT" from_port="output" to_op="Apply valid DT" to_port="model"/>
-      <connect from_op="Apply valid DT" from_port="labelled data" to_op="Multiply valid pred DT" to_port="input"/>
-      <connect from_op="Apply valid DT" from_port="model" to_op="Apply DT train" to_port="model"/>
-      <connect from_op="Multiply valid pred DT" from_port="output 1" to_op="Len podvody DT" to_port="example set input"/>
-      <connect from_op="Multiply valid pred DT" from_port="output 2" to_op="Predikcie valid DT" to_port="example set input"/>
-      <connect from_op="Predikcie valid DT" from_port="example set output" to_op="Write predikcie valid DT" to_port="input"/>
-      <connect from_op="Len podvody DT" from_port="example set output" to_op="Zorad podla skore DT" to_port="example set input"/>
-      <connect from_op="Zorad podla skore DT" from_port="example set output" to_op="Pocet podvodov DT" to_port="example set"/>
-      <connect from_op="Pocet podvodov DT" from_port="example set" to_op="Index k DT" to_port="through 1"/>
-      <connect from_op="Index k DT" from_port="through 1" to_op="Prah DT" to_port="example set"/>
-      <connect from_op="Prah DT" from_port="example set" to_op="Riadok k DT" to_port="example set input"/>
-      <connect from_op="Riadok k DT" from_port="example set output" to_op="Nazov modelu DT" to_port="example set input"/>
-      <connect from_op="Nazov modelu DT" from_port="example set output" to_op="Stlpce prahu DT" to_port="example set input"/>
-      <connect from_op="Stlpce prahu DT" from_port="example set output" to_op="Premenuj na prah DT" to_port="example set input"/>
-      <connect from_op="Premenuj na prah DT" from_port="example set output" to_op="Prahy spolu" to_port="example set 2"/>
-      <connect from_op="Create Threshold DT" from_port="output" to_op="Multiply prah DT" to_port="input"/>
-      <connect from_op="Multiply prah DT" from_port="output 1" to_op="Apply Threshold DT train" to_port="threshold"/>
-      <connect from_op="Multiply prah DT" from_port="output 2" to_op="Apply Threshold DT test" to_port="threshold"/>
-      <connect from_op="Apply DT train" from_port="labelled data" to_op="Apply Threshold DT train" to_port="example set"/>
-      <connect from_op="Apply DT train" from_port="model" to_op="Apply DT test" to_port="model"/>
-      <connect from_op="Apply Threshold DT train" from_port="example set" to_op="Performance DT train (ladeny prah)" to_port="labelled data"/>
-      <connect from_op="Performance DT train (ladeny prah)" from_port="performance" to_port="result 3"/>
-      <connect from_op="Performance DT train (ladeny prah)" from_port="example set" to_op="Multiply DT train" to_port="input"/>
-      <connect from_op="Multiply DT train" from_port="output 1" to_op="Kontingencna DT train" to_port="example set input"/>
-      <connect from_op="Multiply DT train" from_port="output 2" to_op="Predikcie DT train" to_port="example set input"/>
-      <connect from_op="Kontingencna DT train" from_port="example set output" to_op="Write kontingencna DT train" to_port="input"/>
-      <connect from_op="Predikcie DT train" from_port="example set output" to_op="Write predikcie DT train" to_port="input"/>
-      <connect from_op="Apply DT test" from_port="labelled data" to_op="Apply Threshold DT test" to_port="example set"/>
-      <connect from_op="Apply Threshold DT test" from_port="example set" to_op="Performance DT test (ladeny prah)" to_port="labelled data"/>
-      <connect from_op="Performance DT test (ladeny prah)" from_port="performance" to_port="result 4"/>
-      <connect from_op="Performance DT test (ladeny prah)" from_port="example set" to_op="Multiply DT test" to_port="input"/>
-      <connect from_op="Multiply DT test" from_port="output 1" to_op="Kontingencna DT test" to_port="example set input"/>
-      <connect from_op="Multiply DT test" from_port="output 2" to_op="Predikcie DT test" to_port="example set input"/>
-      <connect from_op="Kontingencna DT test" from_port="example set output" to_op="Write kontingencna DT test" to_port="input"/>
-      <connect from_op="Predikcie DT test" from_port="example set output" to_op="Write predikcie DT test" to_port="input"/>
-      <connect from_op="Model GBT" from_port="output" to_op="Apply valid GBT" to_port="model"/>
-      <connect from_op="Apply valid GBT" from_port="labelled data" to_op="Multiply valid pred GBT" to_port="input"/>
-      <connect from_op="Apply valid GBT" from_port="model" to_op="Apply GBT train" to_port="model"/>
-      <connect from_op="Multiply valid pred GBT" from_port="output 1" to_op="Len podvody GBT" to_port="example set input"/>
-      <connect from_op="Multiply valid pred GBT" from_port="output 2" to_op="Predikcie valid GBT" to_port="example set input"/>
-      <connect from_op="Predikcie valid GBT" from_port="example set output" to_op="Write predikcie valid GBT" to_port="input"/>
-      <connect from_op="Len podvody GBT" from_port="example set output" to_op="Zorad podla skore GBT" to_port="example set input"/>
-      <connect from_op="Zorad podla skore GBT" from_port="example set output" to_op="Pocet podvodov GBT" to_port="example set"/>
-      <connect from_op="Pocet podvodov GBT" from_port="example set" to_op="Index k GBT" to_port="through 1"/>
-      <connect from_op="Index k GBT" from_port="through 1" to_op="Prah GBT" to_port="example set"/>
-      <connect from_op="Prah GBT" from_port="example set" to_op="Riadok k GBT" to_port="example set input"/>
-      <connect from_op="Riadok k GBT" from_port="example set output" to_op="Nazov modelu GBT" to_port="example set input"/>
-      <connect from_op="Nazov modelu GBT" from_port="example set output" to_op="Stlpce prahu GBT" to_port="example set input"/>
-      <connect from_op="Stlpce prahu GBT" from_port="example set output" to_op="Premenuj na prah GBT" to_port="example set input"/>
-      <connect from_op="Premenuj na prah GBT" from_port="example set output" to_op="Prahy spolu" to_port="example set 3"/>
-      <connect from_op="Prahy spolu" from_port="merged set" to_op="Write prahy" to_port="input"/>
-      <connect from_op="Write prahy" from_port="through" to_port="result 7"/>
-      <connect from_op="Create Threshold GBT" from_port="output" to_op="Multiply prah GBT" to_port="input"/>
-      <connect from_op="Multiply prah GBT" from_port="output 1" to_op="Apply Threshold GBT train" to_port="threshold"/>
-      <connect from_op="Multiply prah GBT" from_port="output 2" to_op="Apply Threshold GBT test" to_port="threshold"/>
-      <connect from_op="Apply GBT train" from_port="labelled data" to_op="Apply Threshold GBT train" to_port="example set"/>
-      <connect from_op="Apply GBT train" from_port="model" to_op="Apply GBT test" to_port="model"/>
-      <connect from_op="Apply Threshold GBT train" from_port="example set" to_op="Performance GBT train (ladeny prah)" to_port="labelled data"/>
-      <connect from_op="Performance GBT train (ladeny prah)" from_port="performance" to_port="result 5"/>
-      <connect from_op="Performance GBT train (ladeny prah)" from_port="example set" to_op="Multiply GBT train" to_port="input"/>
-      <connect from_op="Multiply GBT train" from_port="output 1" to_op="Kontingencna GBT train" to_port="example set input"/>
-      <connect from_op="Multiply GBT train" from_port="output 2" to_op="Predikcie GBT train" to_port="example set input"/>
-      <connect from_op="Kontingencna GBT train" from_port="example set output" to_op="Write kontingencna GBT train" to_port="input"/>
-      <connect from_op="Predikcie GBT train" from_port="example set output" to_op="Write predikcie GBT train" to_port="input"/>
-      <connect from_op="Apply GBT test" from_port="labelled data" to_op="Apply Threshold GBT test" to_port="example set"/>
-      <connect from_op="Apply Threshold GBT test" from_port="example set" to_op="Performance GBT test (ladeny prah)" to_port="labelled data"/>
-      <connect from_op="Performance GBT test (ladeny prah)" from_port="performance" to_port="result 6"/>
-      <connect from_op="Performance GBT test (ladeny prah)" from_port="example set" to_op="Multiply GBT test" to_port="input"/>
-      <connect from_op="Multiply GBT test" from_port="output 1" to_op="Kontingencna GBT test" to_port="example set input"/>
-      <connect from_op="Multiply GBT test" from_port="output 2" to_op="Predikcie GBT test" to_port="example set input"/>
-      <connect from_op="Kontingencna GBT test" from_port="example set output" to_op="Write kontingencna GBT test" to_port="input"/>
-      <connect from_op="Predikcie GBT test" from_port="example set output" to_op="Write predikcie GBT test" to_port="input"/>
-      <portSpacing port="source_input 1" spacing="0"/>
-      <portSpacing port="sink_result 1" spacing="0"/>
-      <portSpacing port="sink_result 2" spacing="0"/>
-      <portSpacing port="sink_result 3" spacing="0"/>
-      <portSpacing port="sink_result 4" spacing="0"/>
-      <portSpacing port="sink_result 5" spacing="0"/>
-      <portSpacing port="sink_result 6" spacing="0"/>
-      <portSpacing port="sink_result 7" spacing="0"/>
-      <portSpacing port="sink_result 8" spacing="0"/>
-    </process>
+      <connect from_op="Retrieve valid_S1" from_port="output" to_op="Pre kazdy model" to_port="input 1"/><connect from_op="Pre kazdy model" from_port="output 1" to_op="Prahy spolu" to_port="example set 1"/><connect from_op="Prahy spolu" from_port="merged set" to_op="Write prahy" to_port="input"/><connect from_op="Write prahy" from_port="through" to_port="result 1"/><connect from_op="Pre kazdy model" from_port="output 2" to_port="result 2"/></process>
   </operator>
 </process>
