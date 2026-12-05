@@ -35,6 +35,7 @@ Dataset PaySim (Kaggle: *Synthetic Financial Datasets For Fraud Detection*), sú
 
 Python doplnky (`pip install -r python/requirements.txt`), spúšťať po príslušnom procese:
 - `python/eda_grafy.py` – grafy k prieskumu dát (po 01)
+- `python/korelacie_vahy_grafy.py` – korelačná matica a dôležitosť atribútov, Obr. 4 a 5 (po 02)
 - `python/roc_pr_grafy.py`, `python/ekonomika.py` – ROC/PR krivky a ekonomika baseline (po 03)
 - `python/prah_a_porovnanie.py` – kontrola prahu a súhrnná tabuľka `model_comparison.csv/.xlsx` (po 05)
 - `python/roc_pr_opt.py` – ROC/PR krivky optimalizovaných modelov (po 05)
