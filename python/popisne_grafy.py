@@ -16,6 +16,7 @@ plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 11, 'axes.edgeco
                      'xtick.color': INK2, 'ytick.color': INK2, 'axes.spines.top': False, 'axes.spines.right': False,
                      'axes.grid': True, 'grid.color': GRID, 'grid.linewidth': 0.8, 'axes.axisbelow': True})
 sk = lambda x, d=0: f'{x:,.{d}f}'.replace(',', ' ').replace('.', ',')
+ciarka = matplotlib.ticker.FuncFormatter(lambda x, _: f'{x:g}'.replace('.', ','))  # desatinná čiarka na osiach
 
 # ---------------- 1) voľba k ----------------
 k = pd.read_csv(os.path.join(RES, '06_kmeans_volba_k.csv'))
@@ -26,7 +27,7 @@ ax[0].plot(kbest, k.davies_bouldin.min(), 'o', ms=11, mfc='none', mec=ORANGE, me
 ax[0].set_title('Davies-Bouldin index (menej = lepšie)', loc='left', color=INK, fontsize=11)
 ax[1].plot(k.k, k.avg_within_distance, 'o-', color=GRAY, lw=2)
 ax[1].set_title('Priemerná vzdialenosť od centroidu', loc='left', color=INK, fontsize=11)
-for a in ax: a.set_xlabel('počet zhlukov k'); a.set_xticks(k.k.astype(int))
+for a in ax: a.set_xlabel('počet zhlukov k'); a.set_xticks(k.k.astype(int)); a.yaxis.set_major_formatter(ciarka)
 fig.suptitle(f'Voľba počtu zhlukov – minimum Davies-Bouldin indexu pri k = {kbest}', x=0.02, ha='left', color=INK, fontsize=13)
 fig.tight_layout(); fig.savefig(os.path.join(OUT, '06_volba_k.png')); plt.close(fig)
 
@@ -64,7 +65,7 @@ ax.set_xticks(range(len(NAZ))); ax.set_xticklabels(NAZ.values(), rotation=30, ha
 ax.set_yticks(range(len(c))); ax.set_yticklabels([f'Zhluk {i}' for i in c.id]); ax.grid(False)
 for i in range(m.shape[0]):
     for j in range(m.shape[1]):
-        ax.text(j, i, sk(m[i, j], 1), ha='center', va='center', fontsize=8, color='white' if abs(m[i, j]) > 1.8 else INK)
+        ax.text(j, i, sk(round(m[i, j], 1) + 0.0, 1), ha='center', va='center', fontsize=8, color='white' if abs(m[i, j]) > 1.8 else INK)
 fig.colorbar(im, ax=ax, label='z-skóre (orezané na ±3)')
 ax.set_title('Centroidy zhlukov (normalizované vstupy, 0 = priemer)', loc='left', color=INK, fontsize=13)
 fig.tight_layout(); fig.savefig(os.path.join(OUT, '06_centroidy.png')); plt.close(fig)
@@ -98,10 +99,10 @@ ax[0].bar(d.i, d['average(podvod)'] * 100, color=[ORANGE if i >= 9 else GRAY for
 ax[0].axhline(base * 100, color=INK2, ls=':', lw=1)
 for i, r in d.iterrows(): ax[0].text(r.i, r['average(podvod)'] * 100, sk(r['average(podvod)'] * 100, 2), ha='center', va='bottom', fontsize=8)
 ax[0].set_xticks(d.i); ax[0].set_xlabel('decil skóre anomálie (10 = najneobvyklejšie)'); ax[0].set_ylabel('% podvodov')
-ax[0].set_title('Podiel podvodov v decile skóre', loc='left', color=INK, fontsize=11)
+ax[0].set_title('Podiel podvodov v decile skóre', loc='left', color=INK, fontsize=11); ax[0].yaxis.set_major_formatter(ciarka)
 ax[1].plot(x, cum, color=ORANGE, lw=2, label='Isolation Forest'); ax[1].plot([0, 100], [0, 100], color=INK2, ls=':', lw=1, label='náhodné poradie')
-for t in [1, 5, 10]:
-    val = cum[int(len(y) * t / 100) - 1]; ax[1].plot(t, val, 'o', color=ORANGE); ax[1].text(t + 1.5, val - 4, f'top {t} %: {sk(val,1)} % podvodov', fontsize=9)
+for t, dx, dy in [(1, 1.5, -4), (5, 1.5, -8), (10, 1.5, -6)]:  # posuny popiskov, aby sa neprekrývali
+    val = cum[int(len(y) * t / 100) - 1]; ax[1].plot(t, val, 'o', color=ORANGE); ax[1].text(t + dx, val + dy, f'top {t} %: {sk(val,1)} % podvodov', fontsize=9)
 ax[1].set_xlabel('% transakcií s najvyšším skóre'); ax[1].set_ylabel('% zachytených podvodov'); ax[1].legend(frameon=False, loc='lower right')
 ax[1].set_title('Kumulatívny podiel podvodov (gain krivka)', loc='left', color=INK, fontsize=11)
 fig.suptitle('Isolation Forest bez znalosti isFraud: neobvyklé transakcie obsahujú viac podvodov', x=0.02, ha='left', color=INK, fontsize=13)

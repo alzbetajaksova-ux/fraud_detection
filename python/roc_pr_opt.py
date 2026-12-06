@@ -48,7 +48,7 @@ for a in ax:
     a.plot([], [], 'o', color=INK2, mec='white', label='prah 0,5'); a.plot([], [], 'D', color=INK2, mec='white', label='ladený prah')
     a.plot([], [], ':', color=INK2, label='baseline (kap. 5.1)')
     if a is ax[1]:
-        a.legend(frameon=False, loc='lower left', bbox_to_anchor=(0.01, 0.33), fontsize=9, labelcolor=INK)
+        a.legend(frameon=False, loc='lower left', bbox_to_anchor=(0.01, 0.30), fontsize=8.5, labelcolor=INK)
     else:
         a.legend(frameon=False, loc='lower right', fontsize=9, labelcolor=INK)
 fig.suptitle('Optimalizované modely na testovacej množine (sada S1)', x=0.02, ha='left', color=INK, fontsize=13)

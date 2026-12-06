@@ -26,18 +26,19 @@ d = pd.read_csv(RAW, usecols=ATR)
 c = d[ATR].corr(method='pearson')
 c.round(4).to_csv(os.path.join(RES, '01_korelacna_matica.csv'))
 cmap = LinearSegmentedColormap.from_list('div', [ORANGE, '#faf7f2', BLUE])
-fig, ax = plt.subplots(figsize=(8, 6.7), dpi=150)
+fig, ax = plt.subplots(figsize=(8, 6.6), dpi=150)
 im = ax.imshow(c.values, cmap=cmap, vmin=-1, vmax=1)
 ax.set_xticks(range(len(ATR))); ax.set_xticklabels(ATR, rotation=35, ha='right')
 ax.set_yticks(range(len(ATR))); ax.set_yticklabels(ATR); ax.grid(False)
-ax.set_xticks(np.arange(-.5, len(ATR)), minor=True); ax.set_yticks(np.arange(-.5, len(ATR)), minor=True)
-ax.grid(which='minor', color='white', linewidth=3); ax.tick_params(which='minor', length=0)
+for k in np.arange(-.5, len(ATR)):  # biele okraje buniek (aj vonkajšie, bez orezania, aby nepresvitala farba bunky)
+    ax.axhline(k, color='white', lw=3, clip_on=False); ax.axvline(k, color='white', lw=3, clip_on=False)
 for s in ax.spines.values(): s.set_visible(False)
 for i in range(len(ATR)):
     for j in range(len(ATR)):
         v = c.values[i, j]
         ax.text(j, i, sk(v), ha='center', va='center', fontsize=9, color='white' if abs(v) > 0.6 else INK)
-fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03)
+cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03); cb.outline.set_visible(False)
+cb.ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda x, _: sk(x).replace('-', '−')))
 ax.set_title('Korelačná matica číselných atribútov (Pearson)', loc='left', color=INK, fontsize=13)
 fig.tight_layout(); fig.savefig(os.path.join(OUT, '01_korelacna_matica.png')); plt.close(fig)
 
